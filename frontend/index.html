@@ -1,13 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MSME Financial Health Card — AI-driven credit assessment dashboard for Micro, Small & Medium Enterprises. View financial scores, risk analysis, and credit recommendations.">
-  <meta name="keywords" content="MSME, credit assessment, financial health, fintech, India, credit score, GST, UPI, EPFO">
-  <meta name="author" content="MSME Health Card Team">
-  <meta name="theme-color" content="#0a0f1e">
-  <title>MSME Financial Health Card — AI Credit Assessment Dashboard</title>
+  <meta name="description" content="MSME Financial Health Card — AI-driven credit assessment dashboard.">
+  <title>MSME Financial Health Card</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,14 +22,58 @@
   <!-- Loading Overlay -->
   <div id="loading-overlay">
     <div class="spinner"></div>
-    <div class="loading-text">Analyzing financial data…</div>
+    <div class="loading-text" id="loading-text">Initializing AI Engine…</div>
   </div>
 
-  <div class="app-container">
+  <!-- ═══════════════════════════════════════════════════════
+       LANDING VIEW (FORM)
+       ═══════════════════════════════════════════════════════ -->
+  <div id="landing-view" class="active">
+    <div class="landing-container">
+      <div class="landing-header">
+        <div class="logo-icon-large">📊</div>
+        <h1>MSME Health Card</h1>
+        <p>AI-Powered Underwriting & Financial Assessment</p>
+      </div>
 
-    <!-- ═══════════════════════════════════════════════════════
-         HEADER
-         ═══════════════════════════════════════════════════════ -->
+      <form id="evaluation-form" class="evaluation-form card">
+        <div class="form-group">
+          <label for="demo-profile">Demo Auto-Fill (Optional)</label>
+          <select id="demo-profile">
+            <option value="">-- Select a Demo Profile --</option>
+          </select>
+        </div>
+        
+        <div class="divider"><span>OR ENTER MANUALLY</span></div>
+
+        <div class="form-group">
+          <label for="gstin-input">GSTIN <span class="required">*</span></label>
+          <input type="text" id="gstin-input" placeholder="e.g. 27AABCS1234F1Z5" required autocomplete="off">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pan-input">PAN (Optional)</label>
+            <input type="text" id="pan-input" placeholder="e.g. AABCS1234F">
+          </div>
+          <div class="form-group">
+            <label for="udyam-input">Udyam ID (Optional)</label>
+            <input type="text" id="udyam-input" placeholder="e.g. UDYAM-MH-12345">
+          </div>
+        </div>
+        
+        <button type="submit" class="btn-primary" id="btn-evaluate">
+          <span class="btn-text">Run 3-Engine Assessment</span>
+          <span class="btn-icon">→</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DASHBOARD VIEW
+       ═══════════════════════════════════════════════════════ -->
+  <div class="app-container" id="dashboard-view" style="display: none;">
+
     <header class="app-header" id="app-header">
       <div class="logo-section">
         <div class="logo-icon">📊</div>
@@ -41,17 +82,15 @@
           <div class="subtitle">AI-Powered Financial Assessment</div>
         </div>
       </div>
-      <div class="profile-selector">
-        <label for="profile-select">Select Business:</label>
-        <select id="profile-select" aria-label="Select MSME Business Profile">
-          <option value="">Loading profiles…</option>
-        </select>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon-only" aria-label="Toggle Dark Mode" title="Toggle Light/Dark Mode">
+          <span class="moon-icon">🌙</span>
+          <span class="sun-icon">☀️</span>
+        </button>
+        <button id="btn-new-eval" class="btn-secondary">New Evaluation</button>
       </div>
     </header>
 
-    <!-- ═══════════════════════════════════════════════════════
-         MAIN CONTENT
-         ═══════════════════════════════════════════════════════ -->
     <main id="main-content" class="dashboard-grid">
 
       <!-- ── Profile Info ─────────────────────────────────── -->
@@ -61,61 +100,129 @@
 
       <!-- ── Score + Credit (2-column top) ────────────────── -->
       <div class="grid-top">
-
         <!-- Health Score Gauge -->
         <section id="health-score" aria-label="Financial Health Score">
           <div class="card skeleton skeleton-chart" style="min-height:380px;"></div>
         </section>
 
-        <!-- Credit Recommendation + Pillar Bars -->
+        <!-- Credit Recommendation + Engine Scores -->
         <div style="display:flex; flex-direction:column; gap:var(--space-lg);">
           <section id="credit-recommendation" aria-label="Credit Recommendation">
             <div class="card skeleton" style="min-height:160px;"></div>
           </section>
-          <section id="pillar-scores-section" aria-label="Pillar Scores">
-            <div class="card animate-fade-in-up delay-3" id="pillar-scores-card">
+          
+          <section id="engine-scores-section" aria-label="3-Engine Scores">
+            <div class="card animate-fade-in-up delay-3" id="engine-scores-card">
               <div class="card-header">
-                <div class="icon">📈</div>
-                <h3>Pillar Scores</h3>
+                <div class="icon">⚙️</div>
+                <h3>3-Engine Scores</h3>
               </div>
-              <div id="pillar-bars">
+              <div id="engine-bars">
                 <!-- Rendered by JS -->
                 <div class="skeleton skeleton-text w-80"></div>
                 <div class="skeleton skeleton-text w-60"></div>
                 <div class="skeleton skeleton-text w-80"></div>
-                <div class="skeleton skeleton-text w-40"></div>
               </div>
             </div>
           </section>
         </div>
       </div>
 
-      <!-- ── Radar Chart ──────────────────────────────────── -->
-      <section id="radar-section" aria-label="Pillar Score Radar Chart">
-        <div class="card animate-fade-in-up delay-3">
-          <div class="card-header">
-            <div class="icon">🎯</div>
-            <h3>Score Distribution — Radar View</h3>
-          </div>
-          <div class="radar-chart-container">
-            <canvas id="radar-canvas"></canvas>
-          </div>
-        </div>
-      </section>
+      <div class="grid-layout-2-1">
+        <!-- Main Column (Left) -->
+        <div class="main-column">
+          
+          <!-- ── Radar Chart ──────────────────────────────────── -->
+          <section id="radar-section" aria-label="Engine Distribution">
+            <div class="card animate-fade-in-up delay-3">
+              <div class="card-header">
+                <div class="icon">🎯</div>
+                <h3>Engine Balance — Radar View</h3>
+              </div>
+              <div class="radar-chart-container">
+                <canvas id="radar-canvas"></canvas>
+              </div>
+            </div>
+          </section>
 
-      <!-- ── Data Sources ─────────────────────────────────── -->
-      <section id="data-sources" aria-label="Data Sources">
-        <div class="section-title">
-          <span class="icon">🗃️</span>
-          <h2>Data Sources</h2>
-        </div>
-        <div class="grid-data-sources" id="data-sources-grid">
-          <div class="card skeleton skeleton-card"></div>
-          <div class="card skeleton skeleton-card"></div>
-          <div class="card skeleton skeleton-card"></div>
-          <div class="card skeleton skeleton-card"></div>
-        </div>
-      </section>
+          <!-- ── Data Sources ─────────────────────────────────── -->
+          <section id="data-sources" aria-label="Data Sources">
+            <div class="section-title">
+              <span class="icon">🗃️</span>
+              <h2>Data Sources</h2>
+            </div>
+            <div class="grid-data-sources" id="data-sources-grid">
+              <div class="card skeleton skeleton-card"></div>
+              <div class="card skeleton skeleton-card"></div>
+              <div class="card skeleton skeleton-card"></div>
+              <div class="card skeleton skeleton-card"></div>
+            </div>
+          </section>
+
+          <!-- ── AI Insights (Structured XAI) ─────────────────── -->
+          <section id="ai-insights" aria-label="AI-Generated Insights">
+            <div class="card ai-insights-card animate-fade-in-up delay-5">
+              <div class="card-header" style="justify-content: space-between; display: flex;">
+                <div style="display:flex; align-items:center; gap:var(--space-sm);">
+                  <div class="icon" style="background:rgba(139,92,246,0.15);">🤖</div>
+                  <h3>Explainable AI Insights</h3>
+                </div>
+                <span class="badge badge-info" id="ai-decision-badge">Analyzing...</span>
+              </div>
+              
+              <div id="ai-insights-content">
+                <div class="skeleton skeleton-text w-100"></div>
+                <div class="skeleton skeleton-text w-80"></div>
+                <div class="skeleton skeleton-text w-60"></div>
+              </div>
+            </div>
+          </section>
+          
+          <!-- ── Risks & Strengths ────────────────────────────── -->
+          <section id="risks-strengths" aria-label="Risk and Strength Analysis">
+            <div class="grid-risks-strengths">
+              <div>
+                <div class="section-title">
+                  <span class="icon">🔴</span>
+                  <h2>Identified Risks</h2>
+                </div>
+                <div id="risks-list">
+                  <div class="card skeleton skeleton-card"></div>
+                </div>
+              </div>
+              <div>
+                <div class="section-title">
+                  <span class="icon">🟢</span>
+                  <h2>Key Strengths</h2>
+                </div>
+                <div id="strengths-list">
+                  <div class="card skeleton skeleton-card"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+        </div> <!-- End Main Column -->
+
+        <!-- Sidebar Column (Right) -->
+        <div class="sidebar-column">
+          
+          <!-- ── History Panel ────────────────────────────────── -->
+          <section id="history-section" aria-label="Evaluation History">
+            <div class="card history-card animate-fade-in-up delay-4">
+              <div class="card-header">
+                <div class="icon">🕒</div>
+                <h3>Evaluation History</h3>
+              </div>
+              <div id="history-timeline" class="history-timeline">
+                <div class="skeleton skeleton-text w-80"></div>
+                <div class="skeleton skeleton-text w-60"></div>
+              </div>
+            </div>
+          </section>
+          
+        </div> <!-- End Sidebar Column -->
+      </div> <!-- End Grid Layout 2-1 -->
 
       <!-- ── Trend Charts ─────────────────────────────────── -->
       <section id="trends" aria-label="Financial Trends">
@@ -163,46 +270,6 @@
         </div>
       </section>
 
-      <!-- ── AI Insights ──────────────────────────────────── -->
-      <section id="ai-insights" aria-label="AI-Generated Insights">
-        <div class="card ai-insights-card animate-fade-in-up delay-5">
-          <div class="card-header">
-            <div class="icon" style="background:rgba(139,92,246,0.15);">🤖</div>
-            <h3>AI-Powered Insights</h3>
-            <span class="badge badge-info" style="margin-left:auto;">GPT Analysis</span>
-          </div>
-          <div id="ai-insights-content">
-            <div class="skeleton skeleton-text w-80"></div>
-            <div class="skeleton skeleton-text w-60"></div>
-            <div class="skeleton skeleton-text w-80"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Risks & Strengths ────────────────────────────── -->
-      <section id="risks-strengths" aria-label="Risk and Strength Analysis">
-        <div class="grid-risks-strengths">
-          <div>
-            <div class="section-title">
-              <span class="icon">🔴</span>
-              <h2>Identified Risks</h2>
-            </div>
-            <div id="risks-list">
-              <div class="card skeleton skeleton-card"></div>
-            </div>
-          </div>
-          <div>
-            <div class="section-title">
-              <span class="icon">🟢</span>
-              <h2>Key Strengths</h2>
-            </div>
-            <div id="strengths-list">
-              <div class="card skeleton skeleton-card"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- ── Ecosystem Status ─────────────────────────────── -->
       <section id="ecosystem" aria-label="Ecosystem Integration Status">
         <div class="section-title">
@@ -222,15 +289,13 @@
          FOOTER
          ═══════════════════════════════════════════════════════ -->
     <footer class="app-footer">
-      <p>MSME Financial Health Card — Proof of Concept</p>
+      <p>MSME Financial Health Card — Proof of Concept v2.0.0</p>
       <p>Powered by AI · GST · UPI · Account Aggregator · EPFO Data</p>
-      <p class="version">v1.0.0 · Built with 💙 for Indian MSMEs</p>
     </footer>
 
   </div>
 
   <!-- Application Logic -->
   <script src="app.js"></script>
-
 </body>
 </html>
